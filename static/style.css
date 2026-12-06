@@ -307,3 +307,10 @@ main:has(.catalog) {
 .item-price.sale-black { color: var(--text); }
 
 .out-of-stock { font-size: 0.85rem; color: #b3382c; font-weight: 600; }
+
+.shop-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 20px; }
+.shop-controls input[type="search"] { flex: 1; min-width: 200px; padding: 8px 12px; border: 1px solid #ccc; border-radius: 8px; }
+.shop-controls select, .shop-controls button { padding: 8px 12px; border-radius: 8px; border: 1px solid #ccc; background: #fff; cursor: pointer; }
+.pagination { display: flex; gap: 6px; justify-content: center; margin: 24px 0; }
+.pagination a, .pagination .current { padding: 6px 12px; border-radius: 8px; border: 1px solid #ccc; text-decoration: none; color: #2f6b2f; }
+.pagination .current { background: #2f6b2f; color: #fff; border-color: #2f6b2f; }

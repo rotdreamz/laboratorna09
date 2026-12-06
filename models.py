@@ -6,6 +6,7 @@ def get_db():
     if 'db' not in g:
         g.db = sqlite3.connect(current_app.config['DATABASE'])
         g.db.row_factory = sqlite3.Row
+        g.db.create_function('py_lower', 1, lambda s: s.lower() if isinstance(s, str) else s)
         g.db.execute('PRAGMA foreign_keys = ON')
     return g.db
 
@@ -128,6 +129,34 @@ def delete_client(client_id):
 # ---------- продкуст ----------
 def get_all_products():
     return get_db().execute('SELECT * FROM products ORDER BY name').fetchall()
+
+
+PRODUCT_SORTS = {
+    'name': 'py_lower(name) ASC',
+    'price_asc': 'CASE WHEN sale_price IS NOT NULL AND sale_price < price '
+                 'THEN sale_price ELSE price END ASC',
+    'price_desc': 'CASE WHEN sale_price IS NOT NULL AND sale_price < price '
+                  'THEN sale_price ELSE price END DESC',
+}
+
+
+def search_products(q='', sort='name', page=1, per_page=8):
+    """Повертає (товари поточної сторінки, загальна кількість знайдених)."""
+    db = get_db()
+    where, params = '', []
+    if q:
+        # екрануємо спецсимволи LIKE, щоб '%' і '_' шукались як звичайні символи
+        like = '%' + (q.lower().replace('\\', '\\\\')
+                      .replace('%', '\\%').replace('_', '\\_')) + '%'
+        where = ("WHERE py_lower(name) LIKE ? ESCAPE '\\' "
+                 "OR py_lower(COALESCE(description, '')) LIKE ? ESCAPE '\\'")
+        params = [like, like]
+    total = db.execute(f'SELECT COUNT(*) FROM products {where}', params).fetchone()[0]
+    order = PRODUCT_SORTS.get(sort, PRODUCT_SORTS['name'])  # лише зі списку дозволених
+    rows = db.execute(
+        f'SELECT * FROM products {where} ORDER BY {order} LIMIT ? OFFSET ?',
+        params + [per_page, (page - 1) * per_page]).fetchall()
+    return rows, total
 
 
 def get_product(product_id):
