@@ -1,5 +1,7 @@
+import csv
+import io
 import sqlite3
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask import Blueprint, render_template, request, redirect, url_for, flash, Response
 import models
 
 admin_bp = Blueprint('admin', __name__)
@@ -69,6 +71,20 @@ def product_delete(id):
     except sqlite3.IntegrityError:
         flash('Не можна видалити товар, який є в замовленнях')
     return redirect(url_for('admin.products'))
+
+
+@admin_bp.route('/products/export.csv')
+def products_export():
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(['id', 'назва', 'опис', 'ціна', 'ціна зі знижкою', 'залишок', 'доставка'])
+    for p in models.get_all_products():
+        writer.writerow([p['id'], p['name'], p['description'], p['price'],
+                         p['sale_price'], p['stock'], p['delivery']])
+    # BOM на початку, щоб Excel правильно відкрив кирилицю
+    data = '\ufeff' + buf.getvalue()
+    return Response(data, mimetype='text/csv; charset=utf-8',
+                    headers={'Content-Disposition': 'attachment; filename=products.csv'})
 
 
 # ---- Замовлення ----

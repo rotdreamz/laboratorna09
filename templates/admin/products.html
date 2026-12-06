@@ -3,6 +3,7 @@
 <h1>Товари</h1>
 <p><a href="{{ url_for('admin.index') }}">← Назад</a> |
    <a href="{{ url_for('admin.product_new') }}">+ Додати товар</a></p>
+   <a href="{{ url_for('admin.products_export') }}">Експорт у CSV</a>
 {% if products %}
 <table>
     <tr><th>ID</th><th>Назва</th><th>Опис</th><th>Ціна</th><th>Залишок</th><th></th></tr>
