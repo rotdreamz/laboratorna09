@@ -1,25 +1,51 @@
+import math
 import csv
 import io
 import sqlite3
-from flask import Blueprint, render_template, request, redirect, url_for, flash, Response
+from flask import Blueprint, render_template, request, redirect, url_for, flash, Response, abort
 import models
 
 admin_bp = Blueprint('admin', __name__)
 
 
+def parse_number(value, label, kind=float, required=True):
+    """Перетворює текст на число й перевіряє, що воно не від'ємне."""
+    value = (value or '').strip().replace(',', '.')
+    if not value:
+        if required:
+            raise ValueError(f'Поле «{label}» обов’язкове')
+        return None
+    try:
+        number = kind(value)
+    except ValueError:
+        kind_name = 'цілим числом' if kind is int else 'числом'
+        raise ValueError(f'Поле «{label}» має бути {kind_name}')
+    if not math.isfinite(number) or number < 0:
+        raise ValueError(f'Поле «{label}» має бути не менше нуля')
+    return number
+
+
 def read_product_form():
-    """Читає поля товару з форми й повертає їх у зручному вигляді."""
+    """Читає й перевіряє поля товару з форми. При помилці кидає ValueError."""
     f = request.form
-    sale = f.get('sale_price', '').strip()
+    name = f.get('name', '').strip()
+    if not name:
+        raise ValueError('Вкажіть назву товару')
+    price = parse_number(f.get('price'), 'Ціна')
+    stock = parse_number(f.get('stock'), 'Залишок', kind=int)
+    delivery = parse_number(f.get('delivery'), 'Доставка', required=False) or 0
+    sale_price = parse_number(f.get('sale_price'), 'Ціна зі знижкою', required=False)
+    if sale_price is not None and sale_price >= price:
+        raise ValueError('Ціна зі знижкою має бути меншою за звичайну')
     color = f.get('sale_color', 'red')
     return dict(
-        name=f['name'],
-        description=f['description'],
-        price=float(f['price']),
-        stock=int(f['stock']),
+        name=name,
+        description=f.get('description', ''),
+        price=price,
+        stock=stock,
         image=f.get('image', '').strip() or None,
-        delivery=float(f.get('delivery') or 0),
-        sale_price=float(sale) if sale else None,
+        delivery=delivery,
+        sale_price=sale_price,
         # у базу має потрапити лише дозволене значення
         sale_color=color if color in ('red', 'black') else 'red',
     )
@@ -51,17 +77,28 @@ def products():
 @admin_bp.route('/products/new', methods=['GET', 'POST'])
 def product_new():
     if request.method == 'POST':
-        models.add_product(**read_product_form())
+        try:
+            models.add_product(**read_product_form())
+        except ValueError as e:
+            flash(str(e))
+            return redirect(url_for('admin.product_new'))
         return redirect(url_for('admin.products'))
     return render_template('admin/product_form.html', product=None)
 
 
 @admin_bp.route('/products/<int:id>/edit', methods=['GET', 'POST'])
 def product_edit(id):
+    product = models.get_product(id)
+    if product is None:
+        abort(404)
     if request.method == 'POST':
-        models.update_product(id, **read_product_form())
+        try:
+            models.update_product(id, **read_product_form())
+        except ValueError as e:
+            flash(str(e))
+            return redirect(url_for('admin.product_edit', id=id))
         return redirect(url_for('admin.products'))
-    return render_template('admin/product_form.html', product=models.get_product(id))
+    return render_template('admin/product_form.html', product=product)
 
 
 @admin_bp.route('/products/<int:id>/delete', methods=['POST'])
