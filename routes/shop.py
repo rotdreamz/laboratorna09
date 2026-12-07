@@ -1,9 +1,8 @@
+import math
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
 import models
-import math
 
 shop_bp = Blueprint('shop', __name__)
-
 
 PER_PAGE = 8
 
@@ -29,8 +28,15 @@ def shop():
 
 @shop_bp.route('/cart/add/<int:product_id>', methods=['POST'])
 def add_to_cart(product_id):
+    product = models.get_product(product_id)
+    if product is None:
+        flash('Товар не знайдено')
+        return redirect(url_for('shop.shop'))
     cart = session.get('cart', {})
     key = str(product_id)
+    if cart.get(key, 0) + 1 > product['stock']:
+        flash('Більше немає в наявності')
+        return redirect(request.referrer or url_for('shop.shop'))
     cart[key] = cart.get(key, 0) + 1
     session['cart'] = cart
     return redirect(request.referrer or url_for('shop.shop'))
@@ -43,7 +49,7 @@ def cart():
         product = models.get_product(int(pid))
         if product:
             items.append({'product': product, 'qty': qty})
-            total += product['price'] * qty
+            total += models.effective_price(product) * qty
     return render_template('cart.html', items=items, total=total)
 
 
@@ -54,15 +60,23 @@ def checkout():
         flash('Кошик порожній')
         return redirect(url_for('shop.shop'))
 
-    name = request.form['name'].strip()
-    email = request.form['email'].strip()
+    name = request.form.get('name', '').strip()
+    email = request.form.get('email', '').strip()
     phone = request.form.get('phone', '').strip()
+    if not name or not email or '@' not in email:
+        flash("Вкажіть ім'я та коректний email")
+        return redirect(url_for('shop.cart'))
 
     # Інтеграція з таблицею клієнтів: знайти існуючого або створити нового
     client = models.get_client_by_email(email)
     client_id = client['id'] if client else models.add_client(name, email, phone)
 
-    models.create_order(client_id, {int(k): v for k, v in cart.items()})
+    try:
+        models.create_order(client_id, {int(k): v for k, v in cart.items()})
+    except ValueError as e:
+        flash(str(e))
+        return redirect(url_for('shop.cart'))
+
     session.pop('cart')
     flash('Замовлення оформлено!')
     return redirect(url_for('shop.shop'))

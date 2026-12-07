@@ -197,6 +197,13 @@ def delete_product(product_id):
 
 
 # ---------- замовлення ----------
+
+def effective_price(product):
+    sale = product['sale_price']
+    if sale is not None and sale < product['price']:
+        return sale
+    return product['price']
+
 def create_order(client_id, cart):
     """cart = {product_id: quantity}. Усе в одній транзакції."""
     db = get_db()
@@ -205,16 +212,20 @@ def create_order(client_id, cart):
         order_id = cur.lastrowid
         for product_id, qty in cart.items():
             product = get_product(product_id)
+            if product is None or product['stock'] < qty:
+                name = product['name'] if product else 'Товар'
+                raise ValueError(f'Недостатньо товару в наявності: {name}')
             db.execute(
                 'INSERT INTO order_items (order_id, product_id, quantity, price) '
                 'VALUES (?, ?, ?, ?)',
-                (order_id, product_id, qty, product['price']))
+                (order_id, product_id, qty, effective_price(product)))
+            db.execute('UPDATE products SET stock = stock - ? WHERE id = ?',
+                       (qty, product_id))
         db.commit()
         return order_id
     except Exception:
         db.rollback()
         raise
-
 
 def get_all_orders():
     return get_db().execute("""
