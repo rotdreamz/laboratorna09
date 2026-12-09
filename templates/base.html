@@ -9,11 +9,11 @@
 <body>
     <header class="site-header">
         <nav>
-            <a class="brand" href="{{ url_for('index') }}">🍋 Лимон</a>
-            <a href="{{ url_for('shop.shop') }}" {% if request.endpoint == 'shop.shop' %}class="active"{% endif %}>Магазин</a>
-            <a href="{{ url_for('shop.cart') }}" {% if request.endpoint == 'shop.cart' %}class="active"{% endif %}>Кошик{% if cart_count %} <span class="cart-count">{{ cart_count }}</span>{% endif %}</a>
-            <a href="{{ url_for('feedback.feedback') }}" {% if request.endpoint == 'feedback.feedback' %}class="active"{% endif %}>Відгуки</a>
-            <a href="{{ url_for('admin.index') }}" {% if (request.endpoint or '').startswith('admin.') %}class="active"{% endif %}>Адмін-панель</a>
+    <a class="brand" href="{{ url_for('index') }}">🍋 Лимон</a>
+    <a href="{{ url_for('shop.shop') }}" {% if request.endpoint == 'shop.shop' %}class="active"{% endif %}>🛍️ Магазин</a>
+    <a href="{{ url_for('shop.cart') }}" {% if request.endpoint == 'shop.cart' %}class="active"{% endif %}>🛒 Кошик{% if cart_count %} <span class="cart-count">{{ cart_count }}</span>{% endif %}</a>
+    <a href="{{ url_for('feedback.feedback') }}" {% if request.endpoint == 'feedback.feedback' %}class="active"{% endif %}>💬 Відгуки</a>
+    <a href="{{ url_for('admin.index') }}" {% if (request.endpoint or '').startswith('admin.') %}class="active"{% endif %}>⚙️ Адмін-панель</a>
         </nav>
     </header>
 

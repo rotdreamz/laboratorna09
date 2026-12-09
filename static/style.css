@@ -349,3 +349,20 @@ a:focus-visible, button:focus-visible {
     .shop-controls input[type="search"] { min-width: 100%; }
     .qty-form { flex-wrap: wrap; }
 }
+
+/* ===== Плавні переходи ===== */
+button, a, input, select {
+    transition: background 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+button:active { transform: scale(0.97); }
+
+.flash { animation: fadeIn 0.3s ease; }
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* вимкнути анімації тим, хто просить зменшити рух у системі */
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+}

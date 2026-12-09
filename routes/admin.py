@@ -80,7 +80,7 @@ def product_new():
         try:
             models.add_product(**read_product_form())
         except ValueError as e:
-            flash(str(e))
+            flash(str(e), 'error')
             return redirect(url_for('admin.product_new'))
         return redirect(url_for('admin.products'))
     return render_template('admin/product_form.html', product=None)
@@ -95,7 +95,7 @@ def product_edit(id):
         try:
             models.update_product(id, **read_product_form())
         except ValueError as e:
-            flash(str(e))
+            flash(str(e) , 'error')
             return redirect(url_for('admin.product_edit', id=id))
         return redirect(url_for('admin.products'))
     return render_template('admin/product_form.html', product=product)
@@ -106,7 +106,7 @@ def product_delete(id):
     try:
         models.delete_product(id)
     except sqlite3.IntegrityError:
-        flash('Не можна видалити товар, який є в замовленнях')
+        flash('Не можна видалити товар, який є в замовленнях', 'error')
     return redirect(url_for('admin.products'))
 
 
@@ -161,7 +161,7 @@ def client_new():
                               request.form['phone'])
             return redirect(url_for('admin.clients'))
         except sqlite3.IntegrityError:
-            flash('Клієнт з таким email вже існує')
+            flash('Клієнт з таким email вже існує', 'error')
     return render_template('admin/client_form.html', client=None)
 
 
@@ -173,7 +173,7 @@ def client_edit(id):
                                  request.form['phone'])
             return redirect(url_for('admin.clients'))
         except sqlite3.IntegrityError:
-            flash('Цей email вже використовується')
+            flash('Цей email вже використовується', 'error')
     return render_template('admin/client_form.html', client=models.get_client(id))
 
 
@@ -182,5 +182,5 @@ def client_delete(id):
     try:
         models.delete_client(id)
     except sqlite3.IntegrityError:
-        flash('Не можна видалити клієнта, у якого є замовлення')
+        flash('Не можна видалити клієнта, у якого є замовлення', 'error')
     return redirect(url_for('admin.clients'))

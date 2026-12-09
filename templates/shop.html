@@ -3,8 +3,8 @@
 <h1>Каталог</h1>
 
 <form method="get" action="{{ url_for('shop.shop') }}" class="shop-controls">
-    <input type="search" name="q" value="{{ q }}" placeholder="Пошук товарів...">
-    <select name="sort" onchange="this.form.submit()">
+    <input type="search" name="q" value="{{ q }}" placeholder="Пошук товарів..." aria-label="Пошук товарів">
+    <select name="sort" onchange="this.form.submit()" aria-label="Сортування">
         <option value="name" {% if sort == 'name' %}selected{% endif %}>За назвою</option>
         <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Спочатку дешевші</option>
         <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Спочатку дорожчі</option>
@@ -22,7 +22,7 @@
         {% endif %}
         <div class="item-img">
             {% if p['image'] %}
-                <img src="{{ p['image'] }}" alt="{{ p['name'] }}">
+                <img src="{{ p['image'] }}" alt="{{ p['name'] }}" loading="lazy">
             {% else %}
                 <div class="no-image">🍋</div>
             {% endif %}
@@ -44,7 +44,7 @@
 
             {% if p['stock'] > 0 %}
             <form method="post" action="{{ url_for('shop.add_to_cart', product_id=p['id']) }}">
-                <button type="submit" class="cart-btn" title="У кошик">🛒</button>
+                <button type="submit" class="cart-btn" title="У кошик" aria-label="Додати «{{ p['name'] }}» у кошик">🛒</button>
             </form>
             {% else %}
             <span class="out-of-stock">Немає в наявності</span>
@@ -55,7 +55,7 @@
 </div>
 
 {% if pages > 1 %}
-<nav class="pagination">
+<nav class="pagination" aria-label="Сторінки каталогу">
     {% if page > 1 %}
     <a href="{{ url_for('shop.shop', q=q, sort=sort, page=page-1) }}">‹</a>
     {% endif %}

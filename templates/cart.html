@@ -15,14 +15,14 @@
         </td>
         <td>
             <form method="post" action="{{ url_for('shop.update_cart', product_id=i.product['id']) }}" class="qty-form">
-                <input type="number" name="qty" value="{{ i.qty }}" min="1" max="{{ i.product['stock'] }}" class="qty-input">
-                <button type="submit">Оновити</button>
+                <input type="number" name="qty" value="{{ i.qty }}" min="1" max="{{ i.product['stock'] }}" class="qty-input" aria-label="Кількість">
+                <button type="submit">🔄 Оновити</button>
             </form>
         </td>
         <td>{{ '%.2f' % i.subtotal }} грн</td>
         <td>
             <form method="post" action="{{ url_for('shop.remove_from_cart', product_id=i.product['id']) }}">
-                <button type="submit">Видалити</button>
+                <button type="submit">🗑️ Видалити</button>
             </form>
         </td>
     </tr>
@@ -41,7 +41,7 @@
     <label>Телефон
         <input type="text" name="phone">
     </label>
-    <button type="submit">Замовити</button>
+    <button type="submit">✅ Замовити</button>
 </form>
 {% else %}
 <p>Кошик порожній. <a href="{{ url_for('shop.shop') }}">Перейти до магазину</a></p>
