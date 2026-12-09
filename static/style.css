@@ -314,3 +314,5 @@ main:has(.catalog) {
 .pagination { display: flex; gap: 6px; justify-content: center; margin: 24px 0; }
 .pagination a, .pagination .current { padding: 6px 12px; border-radius: 8px; border: 1px solid #ccc; text-decoration: none; color: #2f6b2f; }
 .pagination .current { background: #2f6b2f; color: #fff; border-color: #2f6b2f; }
+.qty-form { display: flex; gap: 6px; align-items: center; }
+.qty-form .qty-input { width: 70px; margin-top: 0; }

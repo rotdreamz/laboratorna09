@@ -48,9 +48,42 @@ def cart():
     for pid, qty in session.get('cart', {}).items():
         product = models.get_product(int(pid))
         if product:
-            items.append({'product': product, 'qty': qty})
-            total += models.effective_price(product) * qty
-    return render_template('cart.html', items=items, total=total)
+            price = models.effective_price(product)
+            items.append({'product': product, 'qty': qty, 'price': price,
+                          'subtotal': round(price * qty, 2)})
+            total += price * qty
+    return render_template('cart.html', items=items, total=round(total, 2))
+
+
+@shop_bp.route('/cart/update/<int:product_id>', methods=['POST'])
+def update_cart(product_id):
+    product = models.get_product(product_id)
+    cart = session.get('cart', {})
+    key = str(product_id)
+    if product is None or key not in cart:
+        return redirect(url_for('shop.cart'))
+    try:
+        qty = int(request.form.get('qty', 1))
+    except ValueError:
+        flash('Кількість має бути цілим числом')
+        return redirect(url_for('shop.cart'))
+    if qty > product['stock']:
+        flash(f"В наявності лише {product['stock']} шт.")
+        qty = product['stock']
+    if qty <= 0:
+        cart.pop(key)
+    else:
+        cart[key] = qty
+    session['cart'] = cart
+    return redirect(url_for('shop.cart'))
+
+
+@shop_bp.route('/cart/delete/<int:product_id>', methods=['POST'])
+def remove_from_cart(product_id):
+    cart = session.get('cart', {})
+    cart.pop(str(product_id), None)
+    session['cart'] = cart
+    return redirect(url_for('shop.cart'))
 
 
 @shop_bp.route('/checkout', methods=['POST'])

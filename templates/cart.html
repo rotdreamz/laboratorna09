@@ -3,17 +3,32 @@
 <h1>Кошик</h1>
 {% if items %}
 <table>
-    <tr><th>Товар</th><th>Ціна</th><th>Кількість</th><th>Сума</th></tr>
+    <tr><th>Товар</th><th>Ціна</th><th>Кількість</th><th>Сума</th><th></th></tr>
     {% for i in items %}
     <tr>
         <td>{{ i.product['name'] }}</td>
-        <td>{{ i.product['price'] }} грн</td>
-        <td>{{ i.qty }}</td>
-        <td>{{ i.product['price'] * i.qty }} грн</td>
+        <td>
+            {% if i.price < i.product['price'] %}
+            <span class="old-price">{{ '%.2f' % i.product['price'] }} грн</span><br>
+            {% endif %}
+            {{ '%.2f' % i.price }} грн
+        </td>
+        <td>
+            <form method="post" action="{{ url_for('shop.update_cart', product_id=i.product['id']) }}" class="qty-form">
+                <input type="number" name="qty" value="{{ i.qty }}" min="1" max="{{ i.product['stock'] }}" class="qty-input">
+                <button type="submit">Оновити</button>
+            </form>
+        </td>
+        <td>{{ '%.2f' % i.subtotal }} грн</td>
+        <td>
+            <form method="post" action="{{ url_for('shop.remove_from_cart', product_id=i.product['id']) }}">
+                <button type="submit">Видалити</button>
+            </form>
+        </td>
     </tr>
     {% endfor %}
 </table>
-<p><strong>Разом: {{ total }} грн</strong></p>
+<p><strong>Разом: {{ '%.2f' % total }} грн</strong></p>
 
 <h2>Оформлення замовлення</h2>
 <form method="post" action="{{ url_for('shop.checkout') }}">
