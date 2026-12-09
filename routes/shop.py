@@ -30,12 +30,12 @@ def shop():
 def add_to_cart(product_id):
     product = models.get_product(product_id)
     if product is None:
-        flash('Товар не знайдено')
+        flash('Товар не знайдено', 'error')
         return redirect(url_for('shop.shop'))
     cart = session.get('cart', {})
     key = str(product_id)
     if cart.get(key, 0) + 1 > product['stock']:
-        flash('Більше немає в наявності')
+        flash('Більше немає в наявності', 'error')
         return redirect(request.referrer or url_for('shop.shop'))
     cart[key] = cart.get(key, 0) + 1
     session['cart'] = cart
@@ -65,10 +65,10 @@ def update_cart(product_id):
     try:
         qty = int(request.form.get('qty', 1))
     except ValueError:
-        flash('Кількість має бути цілим числом')
+        flash('Кількість має бути цілим числом', 'error')
         return redirect(url_for('shop.cart'))
     if qty > product['stock']:
-        flash(f"В наявності лише {product['stock']} шт.")
+        flash(f"В наявності лише {product['stock']} шт." , 'error')
         qty = product['stock']
     if qty <= 0:
         cart.pop(key)
@@ -90,14 +90,14 @@ def remove_from_cart(product_id):
 def checkout():
     cart = session.get('cart', {})
     if not cart:
-        flash('Кошик порожній')
+        flash('Кошик порожній', 'error')
         return redirect(url_for('shop.shop'))
 
     name = request.form.get('name', '').strip()
     email = request.form.get('email', '').strip()
     phone = request.form.get('phone', '').strip()
     if not name or not email or '@' not in email:
-        flash("Вкажіть ім'я та коректний email")
+        flash("Вкажіть ім'я та коректний email" , 'error')
         return redirect(url_for('shop.cart'))
 
     # Інтеграція з таблицею клієнтів: знайти існуючого або створити нового
@@ -107,9 +107,9 @@ def checkout():
     try:
         models.create_order(client_id, {int(k): v for k, v in cart.items()})
     except ValueError as e:
-        flash(str(e))
+        flash(str(e) , 'error')
         return redirect(url_for('shop.cart'))
 
     session.pop('cart')
-    flash('Замовлення оформлено!')
+    flash('Замовлення оформлено!', 'success')
     return redirect(url_for('shop.shop'))

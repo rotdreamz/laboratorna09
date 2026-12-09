@@ -316,3 +316,36 @@ main:has(.catalog) {
 .pagination .current { background: #2f6b2f; color: #fff; border-color: #2f6b2f; }
 .qty-form { display: flex; gap: 6px; align-items: center; }
 .qty-form .qty-input { width: 70px; margin-top: 0; }
+
+/* ===== покращення інтерфейсу ===== */
+header.site-header nav a.active { background: rgba(255, 255, 255, 0.25); color: #fff; }
+
+.cart-count {
+    background: var(--lemon);
+    color: var(--green);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 10px;
+    margin-left: 4px;
+}
+
+.flash.success { background: #e3f5dc; border-left-color: var(--accent); }
+.flash.error { background: #ffe3df; border-left-color: var(--danger); }
+
+button:disabled { opacity: 0.6; cursor: wait; }
+
+/* видимий фокус для навігації з клавіатури */
+a:focus-visible, button:focus-visible {
+    outline: 3px solid var(--lemon);
+    outline-offset: 2px;
+}
+
+/* контрастніший колір старої ціни */
+.old-price { color: #6b6b6b; }
+
+@media (max-width: 700px) {
+    header.site-header nav a:not(.brand) { padding: 8px 10px; }
+    .shop-controls input[type="search"] { min-width: 100%; }
+    .qty-form { flex-wrap: wrap; }
+}

@@ -1,6 +1,6 @@
 import os
 import sqlite3
-from flask import Flask, render_template
+from flask import Flask, render_template, session
 from flasgger import Swagger
 from models import close_db, init_db, get_db
 from routes.feedback import feedback_bp
@@ -13,6 +13,10 @@ app.config['DATABASE'] = os.environ.get('DATABASE_PATH', 'data/database.db')
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-secret-key')   # потрібен для session і flash
 
 app.json.ensure_ascii = False   # щоб українська в JSON не перетворювалась на \u04...
+
+@app.context_processor
+def inject_cart_count():
+    return {'cart_count': sum(session.get('cart', {}).values())}
 
 swagger = Swagger(app, template={
     'info': {

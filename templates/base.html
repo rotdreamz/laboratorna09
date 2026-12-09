@@ -10,16 +10,16 @@
     <header class="site-header">
         <nav>
             <a class="brand" href="{{ url_for('index') }}">🍋 Лимон</a>
-            <a href="{{ url_for('shop.shop') }}">Магазин</a>
-            <a href="{{ url_for('shop.cart') }}">Кошик</a>
-            <a href="{{ url_for('feedback.feedback') }}">Відгуки</a>
-            <a href="{{ url_for('admin.index') }}">Адмін-панель</a>
+            <a href="{{ url_for('shop.shop') }}" {% if request.endpoint == 'shop.shop' %}class="active"{% endif %}>Магазин</a>
+            <a href="{{ url_for('shop.cart') }}" {% if request.endpoint == 'shop.cart' %}class="active"{% endif %}>Кошик{% if cart_count %} <span class="cart-count">{{ cart_count }}</span>{% endif %}</a>
+            <a href="{{ url_for('feedback.feedback') }}" {% if request.endpoint == 'feedback.feedback' %}class="active"{% endif %}>Відгуки</a>
+            <a href="{{ url_for('admin.index') }}" {% if (request.endpoint or '').startswith('admin.') %}class="active"{% endif %}>Адмін-панель</a>
         </nav>
     </header>
 
     <main>
-        {% for m in get_flashed_messages() %}
-            <div class="flash">{{ m }}</div>
+        {% for category, m in get_flashed_messages(with_categories=true) %}
+            <div class="flash {{ category }}" role="status">{{ m }}</div>
         {% endfor %}
 
         {% block content %}
@@ -27,5 +27,25 @@
             <p>Побутова хімія та товари для дому за доброю ціною.</p>
         {% endblock %}
     </main>
+
+    <script>
+        // індикатор очікування: після відправки форми кнопка показує «Зачекайте...»
+        document.addEventListener('submit', function (e) {
+            var btn = e.target.querySelector('button');
+            if (!btn || btn.classList.contains('cart-btn') || btn.dataset.busy) return;
+            btn.dataset.busy = '1';
+            btn.dataset.label = btn.textContent;
+            btn.textContent = 'Зачекайте...';
+            setTimeout(function () { btn.disabled = true; }, 0);
+        });
+        // при поверненні кнопкою «Назад» повертаємо кнопки в звичайний стан
+        window.addEventListener('pageshow', function () {
+            document.querySelectorAll('button[data-busy]').forEach(function (b) {
+                b.disabled = false;
+                b.textContent = b.dataset.label;
+                delete b.dataset.busy;
+            });
+        });
+    </script>
 </body>
 </html>
