@@ -82,6 +82,7 @@ def product_new():
         except ValueError as e:
             flash(str(e), 'error')
             return redirect(url_for('admin.product_new'))
+        flash('Товар додано', 'success')
         return redirect(url_for('admin.products'))
     return render_template('admin/product_form.html', product=None)
 
@@ -95,8 +96,9 @@ def product_edit(id):
         try:
             models.update_product(id, **read_product_form())
         except ValueError as e:
-            flash(str(e) , 'error')
+            flash(str(e), 'error')
             return redirect(url_for('admin.product_edit', id=id))
+        flash('Зміни збережено', 'success')
         return redirect(url_for('admin.products'))
     return render_template('admin/product_form.html', product=product)
 
@@ -105,6 +107,7 @@ def product_edit(id):
 def product_delete(id):
     try:
         models.delete_product(id)
+        flash('Товар видалено', 'success')
     except sqlite3.IntegrityError:
         flash('Не можна видалити товар, який є в замовленнях', 'error')
     return redirect(url_for('admin.products'))
