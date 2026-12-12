@@ -366,3 +366,9 @@ button:active { transform: scale(0.97); }
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; animation: none !important; }
 }
+
+.shop-controls input[type="search"],
+.shop-controls select,
+.shop-controls button { margin: 0; }
+
+.shop-controls button { color: var(--text); }
