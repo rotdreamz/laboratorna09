@@ -4,7 +4,7 @@ import models
 
 shop_bp = Blueprint('shop', __name__)
 
-PER_PAGE = 8
+PER_PAGE = 10
 
 
 @shop_bp.route('/shop')
