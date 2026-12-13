@@ -5,8 +5,7 @@
 Склад команди: 1 особа (В.Конашук)
 Тема проєкту: Інтернет магазин: Лимон
 Репозиторій: https://github.com/rotdreamz/laboratorna09
-Розгорнутий застосунок: 
-
+Розгорнутий застосунок: https://rotdreamz.pythonanywhere.com/
 
 # Лабораторна робота 09. Завершення розробки та презентація проєкту
 
@@ -259,7 +258,7 @@ erDiagram
 POST /api/products
 Content-Type: application/json
 
-{"name": "Чай", "price": 50, "stock": 10}
+{"name": Мило", "price": 50, "stock": 10}
 ```
 
 Відповідь `201 Created`:
@@ -267,7 +266,7 @@ Content-Type: application/json
 ```json
 {
   "id": 1,
-  "name": "Чай",
+  "name": "Мило",
   "description": null,
   "price": 50.0,
   "stock": 10,
@@ -293,7 +292,7 @@ Content-Type: application/json
 
 ```
 POST /api/products
-{"name": "Чай", "price": -1}
+{"name": "Мило", "price": -1}
 ```
 
 Відповідь `400 Bad Request`:
@@ -342,9 +341,10 @@ GET /api/products/999
 4. У **Кошику** змініть кількість і натисніть **Оновити** або видаліть товар кнопкою **Видалити**.
 5. Заповніть ім'я та email (телефон необов'язковий) і натисніть **Замовити**.
 
-![Каталог](docs/screenshots/catalog.png)
+![Каталог](docs/catalog1.png)
+![Каталог](docs/catalog2.png)
 
-![Кошик](docs/screenshots/cart.png)
+![Кошик](docs/cart.png)
 
 ### Адміністратор
 
@@ -353,9 +353,11 @@ GET /api/products/999
 3. У розділі **Замовлення** змінюйте статус замовлення зі списку.
 4. У розділах **Клієнти** та **Відгуки** переглядайте й видаляйте записи.
 
-![Адмін-панель: товари](docs/screenshots/admin-products.png)
+![Адмін-панель: товари](docs/admin_products.png)
 
-![Swagger UI](docs/screenshots/swagger.png)
+![Форма редагування товару](docs/admin_product_edit.png)
+
+![Swagger UI](docs/swagger.png)
 
 ## 12. Встановлення та запуск
 
