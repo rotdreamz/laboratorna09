@@ -14,6 +14,7 @@
     <a href="{{ url_for('shop.cart') }}" {% if request.endpoint == 'shop.cart' %}class="active"{% endif %}>🛒 Кошик{% if cart_count %} <span class="cart-count">{{ cart_count }}</span>{% endif %}</a>
     <a href="{{ url_for('feedback.feedback') }}" {% if request.endpoint == 'feedback.feedback' %}class="active"{% endif %}>💬 Відгуки</a>
     <a href="{{ url_for('admin.index') }}" {% if (request.endpoint or '').startswith('admin.') %}class="active"{% endif %}>⚙️ Адмін-панель</a>
+        {% if is_admin %}<a href="{{ url_for('admin.logout') }}">🚪 Вийти</a>{% endif %}
         </nav>
     </header>
 

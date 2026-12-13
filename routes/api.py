@@ -1,6 +1,7 @@
 import sqlite3
 from flask import Blueprint, jsonify, request
 from models import get_all_products, get_product, add_product, update_product, delete_product
+from auth import is_admin
 api_bp = Blueprint('api', __name__, url_prefix='/api')
 
 ALLOWED_FIELDS = {'name', 'description', 'price', 'stock', 'image',
@@ -13,6 +14,12 @@ def error(message, status, details=None):
         body['details'] = details
     return jsonify(body), status
 
+@api_bp.before_request
+def require_admin_for_changes():
+    """Читати товари може кожен, змінювати лише авторизований адміністратор."""
+    if request.method not in ('GET', 'HEAD', 'OPTIONS') and not is_admin():
+        return error('Потрібна авторизація адміністратора', 401)
+    return None
 
 def validate_product(data, partial=False):
     """Повертає список помилок. partial=True для PATCH (поля необов'язкові)."""

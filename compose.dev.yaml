@@ -8,6 +8,7 @@ services:
       - DATABASE_PATH=/app/data/database.db
       - FLASK_DEBUG=1
       - SECRET_KEY=dev-secret-key
+      - ADMIN_PASSWORD=dev-admin
     volumes:
       - .:/app
       - sqlite_data:/app/data

@@ -2,10 +2,51 @@ import math
 import csv
 import io
 import sqlite3
-from flask import Blueprint, render_template, request, redirect, url_for, flash, Response, abort
+from flask import Blueprint, render_template, request, redirect, url_for, flash, Response, abort, session
 import models
+from auth import is_admin, check_password, password_configured
 
 admin_bp = Blueprint('admin', __name__)
+
+@admin_bp.before_request
+def require_admin():
+    """Усі сторінки адмін-панелі, крім входу й виходу, потребують авторизації."""
+    if request.endpoint in ('admin.login', 'admin.logout'):
+        return None
+    if not is_admin():
+        return redirect(url_for('admin.login', next=request.path))
+    return None
+
+
+def safe_next(target):
+    """Повертає лише на сторінки адмін-панелі (захист від перенаправлення на чужі сайти)."""
+    if target and target.startswith('/admin') and not target.startswith('//'):
+        return target
+    return url_for('admin.index')
+
+
+@admin_bp.route('/login', methods=['GET', 'POST'])
+def login():
+    if is_admin():
+        return redirect(url_for('admin.index'))
+    if request.method == 'POST':
+        if not password_configured():
+            flash('Пароль адміністратора не налаштовано (змінна ADMIN_PASSWORD)', 'error')
+        elif check_password(request.form.get('password', '')):
+            session['is_admin'] = True
+            flash('Ви увійшли в адмін-панель', 'success')
+            return redirect(safe_next(request.args.get('next')))
+        else:
+            flash('Невірний пароль', 'error')
+        return render_template('admin/login.html'), 401
+    return render_template('admin/login.html')
+
+
+@admin_bp.route('/logout')
+def logout():
+    session.pop('is_admin', None)
+    flash('Ви вийшли з адмін-панелі', 'success')
+    return redirect(url_for('shop.shop'))
 
 
 def parse_number(value, label, kind=float, required=True):

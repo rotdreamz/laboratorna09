@@ -7,16 +7,20 @@ from routes.feedback import feedback_bp
 from routes.shop import shop_bp
 from routes.admin import admin_bp
 from routes.api import api_bp
+from auth import is_admin
 
 app = Flask(__name__)
 app.config['DATABASE'] = os.environ.get('DATABASE_PATH', 'data/database.db')
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-secret-key')   # потрібен для session і flash
+app.config['ADMIN_PASSWORD'] = os.environ.get('ADMIN_PASSWORD', '')   # пароль адмін-панелі
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 
 app.json.ensure_ascii = False   # щоб українська в JSON не перетворювалась на \u04...
 
 @app.context_processor
 def inject_cart_count():
-    return {'cart_count': sum(session.get('cart', {}).values())}
+    return {'cart_count': sum(session.get('cart', {}).values()),
+            'is_admin': is_admin()}
 
 swagger = Swagger(app, template={
     'info': {

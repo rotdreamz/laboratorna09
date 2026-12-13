@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Вхід в адмін-панель</h1>
+<form method="post" action="{{ url_for('admin.login', next=request.args.get('next')) }}">
+    <label for="password">Пароль
+        <input type="password" id="password" name="password" required autofocus autocomplete="current-password">
+    </label>
+    <button type="submit">🔑 Увійти</button>
+</form>
+{% endblock %}
