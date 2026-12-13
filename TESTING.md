@@ -1,4 +1,4 @@
-# Тестування (Лабораторна робота 07)
+# Тестування (Лабораторна робота 07 і 09)
 
 ## Запуск тестів
 
@@ -14,9 +14,9 @@ pytest --cov=routes --cov=models --cov-report=term-missing
 tests/
 ├── conftest.py         # fixtures: app, client, product (тимчасова БД)
 ├── test_validators.py  # unit тести validate_product
-└── test_api.py         # integration тести /api/products
+├── test_api.py         # integration тести /api/products
+└── test_shop.py        # пошук, сортування, пагінація, кошик, замовлення, адмінка, CSV
 pytest.ini
-```
 
 ## Ізоляція від робочої бази
 
