@@ -78,6 +78,9 @@ def read_product_form():
     sale_price = parse_number(f.get('sale_price'), 'Ціна зі знижкою', required=False)
     if sale_price is not None and sale_price >= price:
         raise ValueError('Ціна зі знижкою має бути меншою за звичайну')
+    category = ' '.join(f.get('category', '').split())
+    if len(category) > models.MAX_CATEGORY_LENGTH:
+        raise ValueError(f'Назва категорії задовга (до {models.MAX_CATEGORY_LENGTH} символів)')
     color = f.get('sale_color', 'red')
     return dict(
         name=name,
@@ -89,6 +92,8 @@ def read_product_form():
         sale_price=sale_price,
         # у базу має потрапити лише дозволене значення
         sale_color=color if color in ('red', 'black') else 'red',
+        tags=models.join_tags(f.getlist('tags')),
+        category=models.normalize_category(category),
     )
 
 
@@ -125,7 +130,8 @@ def product_new():
             return redirect(url_for('admin.product_new'))
         flash('Товар додано', 'success')
         return redirect(url_for('admin.products'))
-    return render_template('admin/product_form.html', product=None)
+    return render_template('admin/product_form.html', product=None,
+                           suggestions=models.category_suggestions())
 
 
 @admin_bp.route('/products/<int:id>/edit', methods=['GET', 'POST'])
@@ -141,7 +147,8 @@ def product_edit(id):
             return redirect(url_for('admin.product_edit', id=id))
         flash('Зміни збережено', 'success')
         return redirect(url_for('admin.products'))
-    return render_template('admin/product_form.html', product=product)
+    return render_template('admin/product_form.html', product=product,
+                           suggestions=models.category_suggestions())
 
 
 @admin_bp.route('/products/<int:id>/delete', methods=['POST'])
@@ -158,15 +165,27 @@ def product_delete(id):
 def products_export():
     buf = io.StringIO()
     writer = csv.writer(buf)
-    writer.writerow(['id', 'назва', 'опис', 'ціна', 'ціна зі знижкою', 'залишок', 'доставка'])
+
+    writer.writerow([
+        'id', 'назва', 'опис', 'ціна', 'ціна зі знижкою',
+        'залишок', 'доставка', 'категорія', 'мітки'
+    ])
+
     for p in models.get_all_products():
-        writer.writerow([p['id'], p['name'], p['description'], p['price'],
-                         p['sale_price'], p['stock'], p['delivery']])
+        writer.writerow([
+            p['id'], p['name'], p['description'], p['price'],
+            p['sale_price'], p['stock'], p['delivery'],
+            p['category'], p['tags']
+        ])
+
     # BOM на початку, щоб Excel правильно відкрив кирилицю
     data = '\ufeff' + buf.getvalue()
-    return Response(data, mimetype='text/csv; charset=utf-8',
-                    headers={'Content-Disposition': 'attachment; filename=products.csv'})
 
+    return Response(
+        data,
+        mimetype='text/csv; charset=utf-8',
+        headers={'Content-Disposition': 'attachment; filename=products.csv'}
+    )
 
 # ---- Замовлення ----
 @admin_bp.route('/orders')

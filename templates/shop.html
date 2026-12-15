@@ -1,73 +1,50 @@
 {% extends 'base.html' %}
 {% block content %}
-<h1>Каталог</h1>
+<h1>{% if brand_info %}Бренд {{ brand_info['name'] }}{% else %}Каталог{% if category %}: {{ category }}{% endif %}{% endif %}</h1>
+{% if brand_info %}<p><a href="{{ url_for('shop.shop') }}">← Увесь каталог</a></p>{% endif %}
+
+{% if categories and not brand_info %}
+<nav class="quick-links" aria-label="Категорії товарів">
+    <a href="{{ url_for('shop.shop', sort=sort) }}" {% if not category %}class="active"{% endif %}>Усі</a>
+    {% for c in categories %}
+    <a href="{{ url_for('shop.shop', category=c['name'], sort=sort) }}" {% if c['name'] == category %}class="active"{% endif %}>{{ c['name'] }} <small>{{ c['count'] }}</small></a>
+    {% endfor %}
+</nav>
+{% endif %}
 
 <form method="get" action="{{ url_for('shop.shop') }}" class="shop-controls">
+    {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+    {% if brand_slug %}<input type="hidden" name="brand" value="{{ brand_slug }}">{% endif %}
     <input type="search" name="q" value="{{ q }}" placeholder="Пошук товарів..." aria-label="Пошук товарів">
     <select name="sort" onchange="this.form.submit()" aria-label="Сортування">
         <option value="name" {% if sort == 'name' %}selected{% endif %}>За назвою</option>
         <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Спочатку дешевші</option>
         <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Спочатку дорожчі</option>
+        <option value="discount" {% if sort == 'discount' %}selected{% endif %}>Найбільша знижка</option>
     </select>
     <button type="submit">Знайти</button>
-    {% if q %}<a href="{{ url_for('shop.shop', sort=sort) }}">Скинути</a>{% endif %}
+    {% if q %}<a href="{{ url_for('shop.shop', sort=sort, category=category or None, brand=brand_slug or None) }}">Скинути</a>{% endif %}
 </form>
 
 {% if products %}
 <div class="catalog">
-    {% for p in products %}
-    <div class="item">
-        {% if p['delivery'] == 0 %}
-        <span class="badge">Доставка 0₴</span>
-        {% endif %}
-        <div class="item-img">
-            {% if p['image'] %}
-                <img src="{{ p['image'] }}" alt="{{ p['name'] }}" loading="lazy">
-            {% else %}
-                <div class="no-image">🍋</div>
-            {% endif %}
-        </div>
-        <div class="item-name">{{ p['name'] }}</div>
-        <div class="item-desc">{{ p['description'] }}</div>
-        <div class="item-bottom">
-            {% if p['sale_price'] is not none and p['sale_price'] < p['price'] %}
-            <div>
-                <div class="old-row">
-                    <span class="old-price">{{ '%g' % p['price'] }} ₴</span>
-                    <span class="discount">-{{ (100 - p['sale_price'] / p['price'] * 100) | round | int }}%</span>
-                </div>
-                <div class="item-price sale-{{ p['sale_color'] }}">{{ '%g' % p['sale_price'] }} ₴</div>
-            </div>
-            {% else %}
-            <div class="item-price">{{ '%g' % p['price'] }} ₴</div>
-            {% endif %}
-
-            {% if p['stock'] > 0 %}
-            <form method="post" action="{{ url_for('shop.add_to_cart', product_id=p['id']) }}">
-                <button type="submit" class="cart-btn" title="У кошик" aria-label="Додати «{{ p['name'] }}» у кошик">🛒</button>
-            </form>
-            {% else %}
-            <span class="out-of-stock">Немає в наявності</span>
-            {% endif %}
-        </div>
-    </div>
-    {% endfor %}
+    {% for p in products %}{% include '_product_card.html' %}{% endfor %}
 </div>
 
 {% if pages > 1 %}
 <nav class="pagination" aria-label="Сторінки каталогу">
     {% if page > 1 %}
-    <a href="{{ url_for('shop.shop', q=q, sort=sort, page=page-1) }}">‹</a>
+    <a href="{{ url_for('shop.shop', q=q, sort=sort, category=category or None, brand=brand_slug or None, page=page-1) }}">‹</a>
     {% endif %}
     {% for n in range(1, pages + 1) %}
         {% if n == page %}
         <span class="current">{{ n }}</span>
         {% else %}
-        <a href="{{ url_for('shop.shop', q=q, sort=sort, page=n) }}">{{ n }}</a>
+        <a href="{{ url_for('shop.shop', q=q, sort=sort, category=category or None, brand=brand_slug or None, page=n) }}">{{ n }}</a>
         {% endif %}
     {% endfor %}
     {% if page < pages %}
-    <a href="{{ url_for('shop.shop', q=q, sort=sort, page=page+1) }}">›</a>
+    <a href="{{ url_for('shop.shop', q=q, sort=sort, category=category or None, brand=brand_slug or None, page=page+1) }}">›</a>
     {% endif %}
 </nav>
 {% endif %}
@@ -75,6 +52,10 @@
 {% else %}
     {% if q %}
     <p>Нічого не знайдено за запитом «{{ q }}».</p>
+    {% elif brand_info %}
+    <p>Товарів бренду {{ brand_info['name'] }} поки немає.</p>
+    {% elif category %}
+    <p>У категорії «{{ category }}» поки немає товарів.</p>
     {% else %}
     <p>Товарів поки немає. Додайте їх в адмін-панелі.</p>
     {% endif %}

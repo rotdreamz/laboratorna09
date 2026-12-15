@@ -6,12 +6,12 @@
    <a href="{{ url_for('admin.products_export') }}">Експорт у CSV</a>
 {% if products %}
 <table>
-    <tr><th>ID</th><th>Назва</th><th>Опис</th><th>Ціна</th><th>Залишок</th><th></th></tr>
+    <tr><th>ID</th><th>Назва</th><th>Категорія</th><th>Ціна</th><th>Залишок</th><th></th></tr>
     {% for p in products %}
     <tr>
         <td>{{ p['id'] }}</td>
         <td>{{ p['name'] }}</td>
-        <td>{{ p['description'] }}</td>
+        <td>{{ p['category'] }}</td>
         <td>{{ p['price'] }}</td>
         <td>{{ p['stock'] }}</td>
         <td>

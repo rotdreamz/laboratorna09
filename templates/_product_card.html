@@ -1,0 +1,36 @@
+{# Картка товару для каталогу та головної сторінки. Очікує змінну p (рядок із таблиці products). #}
+<div class="item">
+    <div class="item-badges">
+        {% for t in (p['tags'] | product_tags)[:3] %}<span class="tag tag-{{ TAG_STYLES[t] }}">{{ t }}</span>{% endfor %}
+        {% if p['delivery'] == 0 %}<span class="badge">Доставка 0₴</span>{% endif %}
+    </div>
+    <div class="item-img">
+        {% if p['image'] %}
+            <img src="{{ p['image'] }}" alt="{{ p['name'] }}" loading="lazy">
+        {% else %}
+            <div class="no-image">🍋</div>
+        {% endif %}
+    </div>
+    <div class="item-name">{{ p['name'] }}</div>
+    <div class="item-bottom">
+        {% if p['sale_price'] is not none and p['sale_price'] < p['price'] %}
+        <div>
+            <div class="old-row">
+                <span class="old-price">{{ '%g' % p['price'] }} ₴</span>
+                <span class="discount">-{{ (100 - p['sale_price'] / p['price'] * 100) | round | int }}%</span>
+            </div>
+            <div class="item-price sale-{{ p['sale_color'] }}">{{ '%g' % p['sale_price'] }} ₴</div>
+        </div>
+        {% else %}
+        <div class="item-price">{{ '%g' % p['price'] }} ₴</div>
+        {% endif %}
+
+        {% if p['stock'] > 0 %}
+        <form method="post" action="{{ url_for('shop.add_to_cart', product_id=p['id']) }}">
+            <button type="submit" class="cart-btn" title="У кошик" aria-label="Додати «{{ p['name'] }}» у кошик">🛒</button>
+        </form>
+        {% else %}
+        <span class="out-of-stock">Немає в наявності</span>
+        {% endif %}
+    </div>
+</div>

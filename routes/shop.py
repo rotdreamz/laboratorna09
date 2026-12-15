@@ -1,5 +1,5 @@
 import math
-from flask import Blueprint, render_template, request, redirect, url_for, session, flash
+from flask import Blueprint, render_template, request, redirect, url_for, session, flash, abort
 import models
 
 shop_bp = Blueprint('shop', __name__)
@@ -11,20 +11,25 @@ PER_PAGE = 10
 def shop():
     q = request.args.get('q', '').strip()
     sort = request.args.get('sort', 'name')
+    category = request.args.get('category', '').strip()
+    brand = request.args.get('brand', '').strip().lower()
+    if brand and brand not in models.BRANDS:
+        abort(404)
     try:
         page = max(int(request.args.get('page', 1)), 1)
     except ValueError:
         page = 1
 
-    products, total = models.search_products(q, sort, page, PER_PAGE)
+    products, total = models.search_products(q, sort, page, PER_PAGE, category, brand)
     pages = max(math.ceil(total / PER_PAGE), 1)
     if page > pages:  # сторінка поза межами: показуємо останню
         page = pages
-        products, total = models.search_products(q, sort, page, PER_PAGE)
+        products, total = models.search_products(q, sort, page, PER_PAGE, category, brand)
 
     return render_template('shop.html', products=products, q=q, sort=sort,
+                           category=category, categories=models.get_categories(),
+                           brand_slug=brand, brand_info=models.BRANDS.get(brand),
                            page=page, pages=pages, total=total)
-
 
 @shop_bp.route('/cart/add/<int:product_id>', methods=['POST'])
 def add_to_cart(product_id):

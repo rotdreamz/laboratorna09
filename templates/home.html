@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="home-top">
+    <div class="slider{% if brands %} has-nav{% endif %}" id="home-slider" role="region" aria-roledescription="carousel" aria-label="Акції та бренди">
+    <div class="slider-track">
+    <section class="slide hero" aria-roledescription="slide" aria-label="Інтернет-магазин «Лимон»">
+        <div class="hero-text">
+            <p class="hero-tag">🍋 Інтернет-магазин «Лимон»</p>
+            <h1>Чистота без зайвих витрат</h1>
+            <p class="hero-lead">Побутова хімія, гігієна та догляд за вигідними цінами{% if max_discount %}: знижки до {{ max_discount }}%{% endif %}.</p>
+            <form method="get" action="{{ url_for('shop.shop') }}" class="hero-search">
+                <input type="search" name="q" placeholder="Що шукаєте? Наприклад: шампунь" aria-label="Пошук товарів">
+                <button type="submit">🔍 Знайти</button>
+            </form>
+            <div class="hero-actions">
+                <a class="btn" href="{{ url_for('shop.shop') }}">🛍️ До каталогу</a>
+                <a class="btn btn-light" href="{{ url_for('shop.shop', sort='discount') }}">🔥 Усі акції</a>
+            </div>
+        </div>
+        {% set pics = deals | selectattr('image') | list %}
+        {% if pics %}
+        <div class="hero-pics" aria-hidden="true">
+            {% for p in pics[:3] %}<img src="{{ p['image'] }}" alt="">{% endfor %}
+        </div>
+        {% endif %}
+    </section>
+
+    {% for b in brands %}
+    <a class="slide brand-slide brand-{{ b['slug'] }}" href="{{ url_for('shop.shop', brand=b['slug']) }}"
+       aria-roledescription="slide" aria-label="Лінійка {{ b['name'] }}: усі товари бренду" inert aria-hidden="true">
+        <span class="brand-left">
+            <span class="brand-logo">{{ b['name'] }}</span>
+            <span class="brand-caption">
+                <span class="brand-title">Лінійка {{ b['name'] }}</span>
+                <span class="brand-link">Усі товари {{ b['name'] }} ({{ b['count'] }}) ▸</span>
+            </span>
+        </span>
+        <span class="brand-right" aria-hidden="true">
+            <span class="brand-images">
+                {% for p in b['products'] if p['image'] %}<img src="{{ p['image'] }}" alt="">{% endfor %}
+            </span>
+            {% if b['max_discount'] %}<span class="brand-badge">до -{{ b['max_discount'] }}%</span>{% endif %}
+        </span>
+    </a>
+    {% endfor %}
+    </div>
+    {% if brands %}
+    <button type="button" class="slider-btn slider-prev" aria-label="Попередній слайд">‹</button>
+    <button type="button" class="slider-btn slider-next" aria-label="Наступний слайд">›</button>
+    <div class="slider-dots">
+        {% for n in range(brands | length + 1) %}
+        <button type="button" class="slider-dot{% if n == 0 %} active{% endif %}" aria-label="Слайд {{ n + 1 }}"></button>
+        {% endfor %}
+    </div>
+    {% endif %}
+    </div>
+
+    {% if featured %}
+    <aside class="day-deal">
+        <h2>⭐ Товар дня</h2>
+        <div class="catalog">
+            {% set p = featured %}
+            {% include '_product_card.html' %}
+        </div>
+    </aside>
+    {% endif %}
+</div>
+
+{% if categories %}
+<nav class="quick-links" aria-label="Категорії товарів">
+    <span>Категорії:</span>
+    {% for c in categories %}
+    <a href="{{ url_for('shop.shop', category=c['name']) }}">{{ c['name'] }} <small>{{ c['count'] }}</small></a>
+    {% endfor %}
+</nav>
+{% endif %}
+
+<section class="quick-links" aria-label="Популярні запити">
+    <span>Популярне:</span>
+    {% for word in CATEGORY_PRESETS %}
+    <a href="{{ url_for('shop.shop', q=word) }}">{{ word }}</a>
+    {% endfor %}
+</section>
+
+<section class="benefits">
+    <div><strong>🚚 Доставка 0₴</strong><span>на багатьох товарах</span></div>
+    {% if max_discount %}<div><strong>🏷️ Знижки до {{ max_discount }}%</strong><span>на вибрані товари</span></div>{% endif %}
+    <div><strong>📦 {{ total }}</strong><span>товарів у каталозі</span></div>
+    <div><strong>⚡ Без реєстрації</strong><span>оформлення замовлення за хвилину</span></div>
+</section>
+
+{% if deals %}
+<section class="home-section">
+    <div class="section-head">
+        <h2>🔥 Найбільші знижки</h2>
+        <a href="{{ url_for('shop.shop', sort='discount') }}">Дивитись усі →</a>
+    </div>
+    <div class="catalog">
+        {% for p in deals %}{% include '_product_card.html' %}{% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if latest %}
+<section class="home-section">
+    <div class="section-head">
+        <h2>🆕 Нові надходження</h2>
+        <a href="{{ url_for('shop.shop') }}">До каталогу →</a>
+    </div>
+    <div class="catalog">
+        {% for p in latest %}{% include '_product_card.html' %}{% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if not deals and not latest %}
+<p>Товарів поки немає. Додайте їх в <a href="{{ url_for('admin.index') }}">адмін-панелі</a>.</p>
+{% endif %}
+
+<script>
+    // слайдер на головній: стрілки, крапки й автоперемикання кожні 7 секунд
+    (function () {
+        var slider = document.getElementById('home-slider');
+        if (!slider) return;
+        var track = slider.querySelector('.slider-track');
+        var slides = slider.querySelectorAll('.slide');
+        var dots = slider.querySelectorAll('.slider-dot');
+        if (slides.length < 2) return;
+        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var index = 0, timer = null;
+
+        function show(i) {
+            index = (i + slides.length) % slides.length;
+            track.style.transform = 'translateX(' + (-100 * index) + '%)';
+            slides.forEach(function (slide, n) {
+                slide.inert = n !== index;
+                slide.setAttribute('aria-hidden', n === index ? 'false' : 'true');
+            });
+            dots.forEach(function (dot, n) {
+                dot.classList.toggle('active', n === index);
+                dot.setAttribute('aria-current', n === index ? 'true' : 'false');
+            });
+        }
+        function stop() { if (timer) { clearInterval(timer); timer = null; } }
+        function start() {
+            stop();
+            if (!reduceMotion) timer = setInterval(function () { show(index + 1); }, 7000);
+        }
+
+        slider.querySelector('.slider-prev').addEventListener('click', function () { show(index - 1); start(); });
+        slider.querySelector('.slider-next').addEventListener('click', function () { show(index + 1); start(); });
+        dots.forEach(function (dot, n) {
+            dot.addEventListener('click', function () { show(n); start(); });
+        });
+        slider.addEventListener('mouseenter', stop);
+        slider.addEventListener('mouseleave', start);
+        slider.addEventListener('focusin', stop);
+        slider.addEventListener('focusout', start);
+        show(0);
+        start();
+    })();
+</script>
+{% endblock %}

@@ -32,7 +32,7 @@
     <script>
         // індикатор очікування: після відправки форми кнопка показує «Зачекайте...»
         document.addEventListener('submit', function (e) {
-            var btn = e.target.querySelector('button');
+            var btn = e.submitter || e.target.querySelector('button[type="submit"], button:not([type])');
             if (!btn || btn.classList.contains('cart-btn') || btn.dataset.busy) return;
             btn.dataset.busy = '1';
             btn.dataset.label = btn.textContent;

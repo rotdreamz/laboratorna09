@@ -1,11 +1,32 @@
 {% extends 'base.html' %}
 {% block content %}
 <h1>{{ 'Редагувати товар' if product else 'Новий товар' }}</h1>
+{% set current_tags = (product['tags'] | product_tags) if product else [] %}
 <form method="post">
     <label>Назва
         <input type="text" name="name" value="{{ product['name'] if product else '' }}" required>
     </label>
-    <label>Опис
+    <label>Категорія (вибери зі списку або впиши нову)
+        <input type="text" name="category" list="category-list" maxlength="40" autocomplete="off"
+               placeholder="Наприклад: Волосся" value="{{ product['category'] if product else '' }}">
+    </label>
+        <datalist id="category-list">
+        {% for name in suggestions %}<option value="{{ name }}"></option>{% endfor %}
+    </datalist>
+        {% for c in categories %}<option value="{{ c['name'] }}"></option>{% endfor %}
+    </datalist>
+    <fieldset class="tag-options">
+        <legend>Мітки на картці товару</legend>
+        <div class="tag-grid">
+            {% for tag in PRODUCT_TAGS %}
+            <label class="tag-option">
+                <input type="checkbox" name="tags" value="{{ tag }}" {{ 'checked' if tag in current_tags else '' }}>
+                <span class="tag tag-{{ TAG_STYLES[tag] }}">{{ tag }}</span>
+            </label>
+            {% endfor %}
+        </div>
+    </fieldset>
+    <label>Опис (шукається в пошуку, на картці не показується)
         <textarea name="description" rows="3" cols="40">{{ product['description'] if product else '' }}</textarea>
     </label>
     <label>Ціна (грн)
@@ -23,17 +44,34 @@
     <label>Доставка (грн), 0 = безкоштовна
         <input type="number" step="0.01" min="0" name="delivery" value="{{ product['delivery'] if product else 0 }}">
     </label>
+    <div class="quick-fill" role="group" aria-label="Швидкі значення для доставки">
+        <button type="button" data-fill="delivery" data-value="0">0 (безкоштовно)</button>
+        <button type="button" data-fill="delivery" data-value="99">99</button>
+    </div>
     <label>Залишок
         <input type="number" min="0" name="stock" value="{{ product['stock'] if product else 0 }}" required>
     </label>
+    <div class="quick-fill" role="group" aria-label="Швидке значення для залишку">
+        <button type="button" data-fill="stock" data-value="99">99</button>
+    </div>
     <label>Посилання на картинку
         <input type="url" name="image" placeholder="https://..." value="{{ product['image'] or '' if product else '' }}">
     </label>
     {% if product and product['image'] %}
         <p>Поточна картинка:<br>
-        <img src="{{ product['image'] }}" class="thumb"></p>
+        <img src="{{ product['image'] }}" class="thumb" alt="{{ product['name'] }}"></p>
     {% endif %}
     <button type="submit">Зберегти</button>
     <a href="{{ url_for('admin.products') }}">Скасувати</a>
 </form>
+<script>
+    // кнопки швидких значень: підставляють число в поле доставки або залишку
+    document.querySelectorAll('[data-fill]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var field = button.form.elements[button.dataset.fill];
+            field.value = button.dataset.value;
+            field.focus();
+        });
+    });
+</script>
 {% endblock %}

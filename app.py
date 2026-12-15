@@ -2,7 +2,10 @@ import os
 import sqlite3
 from flask import Flask, render_template, session
 from flasgger import Swagger
-from models import close_db, init_db, get_db
+from models import (close_db, init_db, get_db, get_top_discounts,
+                    get_latest_products, count_products, discount_percent,
+                    split_tags, TAG_STYLES, PRODUCT_TAGS, get_categories,
+                    get_home_brands, CATEGORY_PRESETS)
 from routes.feedback import feedback_bp
 from routes.shop import shop_bp
 from routes.admin import admin_bp
@@ -16,6 +19,10 @@ app.config['ADMIN_PASSWORD'] = os.environ.get('ADMIN_PASSWORD', '')   # паро
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 
 app.json.ensure_ascii = False   # щоб українська в JSON не перетворювалась на \u04...
+app.jinja_env.filters['product_tags'] = split_tags
+app.jinja_env.globals['TAG_STYLES'] = TAG_STYLES
+app.jinja_env.globals['PRODUCT_TAGS'] = PRODUCT_TAGS
+app.jinja_env.globals['CATEGORY_PRESETS'] = CATEGORY_PRESETS
 
 @app.context_processor
 def inject_cart_count():
@@ -79,8 +86,15 @@ with app.app_context():
 
 @app.route('/')
 def index():
-    return render_template('base.html')
-
+    deals = get_top_discounts(5)
+    return render_template('home.html',
+                           deals=deals,
+                           featured=deals[0] if deals else None,
+                           max_discount=discount_percent(deals[0]) if deals else 0,
+                           latest=get_latest_products(5),
+                           categories=get_categories(),
+                           brands=get_home_brands(),
+                           total=count_products())
 
 @app.route('/api-demo')
 def api_demo():
