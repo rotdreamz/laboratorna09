@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS order_items (
 );
 """
 
-ORDER_STATUSES = ['new', 'processing', 'shipped', 'completed', 'cancelled']
+ORDER_STATUSES = ['новий', 'в обробці', 'відправлено', 'завершено', 'скасовано']
 
 # Мітки на картках товарів: назва та колір (клас у style.css: tag-<колір>)
 TAG_STYLES = {
